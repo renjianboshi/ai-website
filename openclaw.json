@@ -1,7 +1,7 @@
 {
   "meta": {
     "lastTouchedVersion": "2026.3.24",
-    "lastTouchedAt": "2026-04-07T06:14:42.073Z"
+    "lastTouchedAt": "2026-04-09T16:11:42.731Z"
   },
   "wizard": {
     "lastRunAt": "2026-03-30T14:54:56.160Z",
@@ -37,6 +37,11 @@
         "source": "file",
         "path": "/home/gem/workspace/.force/openclaw/miaoda-openclaw-secrets.json",
         "mode": "json"
+      },
+      "minimax-provider": {
+        "source": "file",
+        "path": "/home/gem/workspace/.force/openclaw/minimax-provider-key",
+        "mode": "singleValue"
       }
     }
   },
@@ -61,6 +66,7 @@
           {
             "id": "miaoda-model-auto",
             "name": "妙搭",
+            "api": "openai-completions",
             "reasoning": false,
             "input": [
               "text"
@@ -77,6 +83,7 @@
           {
             "id": "miaoda-auto-multimodal",
             "name": "妙搭多模态",
+            "api": "openai-completions",
             "reasoning": false,
             "input": [
               "text",
@@ -94,6 +101,7 @@
           {
             "id": "miaoda-model-flash",
             "name": "妙搭 Flash",
+            "api": "openai-completions",
             "reasoning": false,
             "input": [
               "text"
@@ -106,6 +114,101 @@
             },
             "contextWindow": 200000,
             "maxTokens": 8192
+          },
+          {
+            "id": "glm-5",
+            "name": "GLM-5.1",
+            "api": "openai-completions",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 200000,
+            "maxTokens": 30000
+          },
+          {
+            "id": "qwen-3.6-plus",
+            "name": "Qwen 3.6",
+            "api": "openai-completions",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 200000,
+            "maxTokens": 16000
+          },
+          {
+            "id": "minimax-m2.7",
+            "name": "MiniMax M2.7",
+            "api": "openai-completions",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 200000,
+            "maxTokens": 16000
+          },
+          {
+            "id": "doubao-seed-2.0-pro",
+            "name": "豆包 Seed 2.0 Pro",
+            "api": "openai-completions",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 200000,
+            "maxTokens": 16000
+          }
+        ]
+      },
+      "minimax": {
+        "baseUrl": "https://api.minimaxi.com/v1",
+        "apiKey": "sk-cp-4-FO8gQ3H0UoeGlraJKD3hmNb1bKSaZacWvz7Lnbv5WIn4MIlGtHC7Hl0STqV1eL7fjNyPzRmvUcnjKNx8XCrsliJ-jfkuBbfHakZzHuujFKoEO3DRzT5iU",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "MiniMax-M2.7",
+            "name": "MiniMax M2.7",
+            "api": "openai-completions",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 200000,
+            "maxTokens": 16000
           }
         ]
       }
@@ -114,7 +217,7 @@
   "agents": {
     "defaults": {
       "model": {
-        "primary": "miaoda/miaoda-model-auto"
+        "primary": "minimax/MiniMax-M2.7"
       },
       "imageModel": "miaoda/miaoda-auto-multimodal",
       "imageGenerationModel": {
@@ -129,6 +232,18 @@
         },
         "miaoda/miaoda-model-flash": {
           "alias": "Miaoda Flash"
+        },
+        "miaoda/glm-5": {
+          "alias": "GLM-5.1"
+        },
+        "miaoda/qwen-3.6-plus": {
+          "alias": "Qwen 3.6"
+        },
+        "miaoda/minimax-m2.7": {
+          "alias": "MiniMax M2.7"
+        },
+        "miaoda/doubao-seed-2.0-pro": {
+          "alias": "豆包 Seed 2.0 Pro"
         }
       },
       "workspace": "/home/gem/workspace/agent/workspace",
@@ -157,7 +272,69 @@
       "subagents": {
         "maxConcurrent": 8
       }
-    }
+    },
+    "list": [
+      {
+        "id": "product-manager",
+        "name": "产品经理",
+        "model": "minimax/MiniMax-M2.7",
+        "identity": {
+          "name": "产品经理",
+          "emoji": "📋"
+        },
+        "tools": {
+          "profile": "full"
+        }
+      },
+      {
+        "id": "project-manager",
+        "name": "项目经理",
+        "model": "minimax/MiniMax-M2.7",
+        "identity": {
+          "name": "项目经理",
+          "emoji": "📊"
+        },
+        "tools": {
+          "profile": "full"
+        }
+      },
+      {
+        "id": "ecommerce-ops",
+        "name": "电商运营",
+        "model": "minimax/MiniMax-M2.7",
+        "identity": {
+          "name": "电商运营",
+          "emoji": "🛒"
+        },
+        "tools": {
+          "profile": "full"
+        }
+      },
+      {
+        "id": "designer",
+        "name": "设计师",
+        "model": "minimax/MiniMax-M2.7",
+        "identity": {
+          "name": "设计师",
+          "emoji": "🎨"
+        },
+        "tools": {
+          "profile": "full"
+        }
+      },
+      {
+        "id": "programmer",
+        "name": "程序员",
+        "model": "minimax/MiniMax-M2.7",
+        "identity": {
+          "name": "程序员",
+          "emoji": "💻"
+        },
+        "tools": {
+          "profile": "full"
+        }
+      }
+    ]
   },
   "tools": {
     "profile": "full",
@@ -294,8 +471,8 @@
     "bind": "loopback",
     "controlUi": {
       "allowedOrigins": [
-        "https://pcnfwfhi069z-app_4jwpmyk6vzz05-1861912285934808.aiforce.run",
-        "https://miaoda.feishu.cn"
+        "https://miaoda.feishu.cn",
+        "https://pcnfwfhi069z-app_4jwpmyk6vzz05-1861912285934808.aiforce.run"
       ],
       "dangerouslyDisableDeviceAuth": true
     },
