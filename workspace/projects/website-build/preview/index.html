@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>妙链科技 - AI 驱动商业创新</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================
+       CSS RESET & VARIABLES
+    ============================================ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --color-primary: #0A1628;
+      --color-accent: #00D4AA;
+      --color-accent-hover: #00B894;
+      --color-accent-glow: rgba(0, 212, 170, 0.2);
+      --color-bg-light: #FFFFFF;
+      --color-bg-subtle: #F7F9FC;
+      --color-text-dark: #0A1628;
+      --color-text-light: #FFFFFF;
+      --color-text-muted: #8A9BB0;
+      --color-border: rgba(255, 255, 255, 0.1);
+      --color-border-light: rgba(10, 22, 40, 0.1);
+
+      --font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-heading: 700;
+      --font-body: 400;
+
+      --shadow-card: 0 4px 24px rgba(10, 22, 40, 0.08);
+      --shadow-card-hover: 0 8px 40px rgba(10, 22, 40, 0.16);
+      --shadow-glow: 0 0 24px rgba(0, 212, 170, 0.25);
+
+      --radius-card: 12px;
+      --radius-btn: 8px;
+
+      --transition-fast: 0.2s ease;
+      --transition-normal: 0.4s ease;
+      --transition-slow: 0.6s ease-out;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-family);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--color-text-dark);
+      background: var(--color-bg-light);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============================================
+       SCROLLBAR
+    ============================================ */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--color-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--color-accent);
+      border-radius: 3px;
+    }
+
+    /* ============================================
+       UTILITY: ANIMATION CLASSES
+    ============================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity var(--transition-slow), transform var(--transition-slow);
+    }
+    .reveal.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-24px);
+      transition: opacity var(--transition-slow), transform var(--transition-slow);
+    }
+    .reveal-left.revealed {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(24px);
+      transition: opacity var(--transition-slow), transform var(--transition-slow);
+    }
+    .reveal-right.revealed {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* ============================================
+       NAVBAR
+    ============================================ */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: rgba(10, 22, 40, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px;
+    }
+
+    .navbar-logo {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-text-light);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .navbar-logo svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .navbar-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .navbar-links a {
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color var(--transition-fast);
+      position: relative;
+      padding-bottom: 4px;
+    }
+
+    .navbar-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--color-accent);
+      transition: width var(--transition-fast);
+    }
+
+    .navbar-links a:hover {
+      color: var(--color-text-light);
+    }
+
+    .navbar-links a:hover::after {
+      width: 100%;
+    }
+
+    .navbar-burger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .navbar-burger span {
+      width: 24px;
+      height: 2px;
+      background: var(--color-text-light);
+      transition: var(--transition-fast);
+    }
+
+    /* ============================================
+       HERO SECTION
+    ============================================ */
+    .hero {
+      min-height: 100vh;
+      background: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 120px 48px 80px;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 80%;
+      height: 80%;
+      background: radial-gradient(ellipse at 80% 20%, rgba(0, 212, 170, 0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 60%;
+      height: 40%;
+      background: radial-gradient(ellipse at 20% 80%, rgba(0, 212, 170, 0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-particles {
+      position: absolute;
+      inset: 0;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .hero-particles canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 800px;
+    }
+
+    .hero-title {
+      font-size: 56px;
+      font-weight: 700;
+      color: var(--color-text-light);
+      line-height: 1.1;
+      margin-bottom: 24px;
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeInUp 0.6s ease-out 0.2s forwards;
+    }
+
+    .hero-subtitle {
+      font-size: 20px;
+      color: rgba(255, 255, 255, 0.7);
+      line-height: 1.6;
+      margin-bottom: 48px;
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeInUp 0.6s ease-out 0.4s forwards;
+    }
+
+    .hero-cta {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeInUp 0.6s ease-out 0.6s forwards;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ============================================
+       BUTTONS
+    ============================================ */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      background: var(--color-accent);
+      color: var(--color-text-light);
+      border: none;
+      border-radius: var(--radius-btn);
+      font-size: 16px;
+      font-weight: 600;
+      font-family: var(--font-family);
+      cursor: pointer;
+      transition: background var(--transition-fast), box-shadow var(--transition-fast);
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--color-accent-hover);
+      box-shadow: 0 0 20px rgba(0, 212, 170, 0.4);
+    }
+
+    .btn-primary:active {
+      background: #009B7D;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: transparent;
+      color: var(--color-text-dark);
+      border: 1.5px solid var(--color-text-dark);
+      border-radius: var(--radius-btn);
+      font-size: 16px;
+      font-weight: 600;
+      font-family: var(--font-family);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      text-decoration: none;
+    }
+
+    .btn-secondary:hover {
+      color: var(--color-accent);
+      border-color: var(--color-accent);
+    }
+
+    .btn-secondary:hover .btn-arrow {
+      transform: translateX(4px);
+    }
+
+    .btn-arrow {
+      transition: transform var(--transition-fast);
+    }
+
+    /* ============================================
+       SECTION COMMON
+    ============================================ */
+    .section {
+      padding: 96px 48px;
+    }
+
+    .section-dark {
+      background: var(--color-primary);
+      color: var(--color-text-light);
+    }
+
+    .section-light {
+      background: var(--color-bg-light);
+    }
+
+    .section-subtle {
+      background: var(--color-bg-subtle);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--color-text-dark);
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .section-title.light {
+      color: var(--color-text-light);
+    }
+
+    /* ============================================
+       BUSINESS CARDS SECTION
+    ============================================ */
+    .business-cards {
+      padding: 96px 48px;
+    }
+
+    .cards-grid {
+      display: flex;
+      gap: 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .business-card {
+      flex: 1;
+      min-width: 280px;
+      max-width: 380px;
+      background: var(--color-bg-light);
+      border-radius: var(--radius-card);
+      padding: 40px 32px;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+      border-top: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .business-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-card-hover);
+      border-top-color: var(--color-accent);
+    }
+
+    .business-card:focus-within {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 3px;
+    }
+
+    .card-icon {
+      width: 64px;
+      height: 64px;
+      background: var(--color-accent-glow);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .card-icon svg {
+      width: 32px;
+      height: 32px;
+      color: var(--color-accent);
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-text-dark);
+      margin-bottom: 12px;
+    }
+
+    .card-desc {
+      font-size: 16px;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+      margin-bottom: 24px;
+      flex-grow: 1;
+    }
+
+    /* ============================================
+       NUMBERS SECTION
+    ============================================ */
+    .numbers {
+      padding: 80px 48px;
+      background: var(--color-bg-subtle);
+    }
+
+    .numbers-grid {
+      display: flex;
+      gap: 48px;
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .number-block {
+      flex: 1;
+      transition: transform var(--transition-fast);
+    }
+
+    .number-block:hover {
+      transform: scale(1.02);
+    }
+
+    .number-value {
+      font-size: 64px;
+      font-weight: 700;
+      color: var(--color-accent);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .number-unit {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--color-accent);
+      margin-bottom: 16px;
+      display: inline;
+    }
+
+    .number-label {
+      font-size: 16px;
+      color: var(--color-text-muted);
+    }
+
+    /* ============================================
+       CASE PREVIEW SECTION
+    ============================================ */
+    .case-preview {
+      padding: 80px 48px;
+      background: var(--color-bg-light);
+    }
+
+    .case-card {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--color-bg-light);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      transition: box-shadow var(--transition-fast);
+    }
+
+    .case-card:hover {
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    .case-card:hover .case-image img {
+      transform: scale(1.03);
+    }
+
+    .case-image {
+      width: 40%;
+      overflow: hidden;
+      background: var(--color-bg-subtle);
+    }
+
+    .case-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--transition-normal);
+    }
+
+    .case-content {
+      width: 60%;
+      padding: 40px;
+    }
+
+    .case-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      background: var(--color-accent);
+      color: var(--color-text-light);
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+
+    .case-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--color-text-dark);
+      margin-bottom: 12px;
+    }
+
+    .case-desc {
+      font-size: 16px;
+      color: var(--color-text-muted);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    /* ============================================
+       BOTTOM CTA SECTION
+    ============================================ */
+    .bottom-cta {
+      padding: 96px 48px;
+      background: var(--color-primary);
+      text-align: center;
+    }
+
+    .bottom-cta-content {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .bottom-cta h2 {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--color-text-light);
+      margin-bottom: 16px;
+    }
+
+    .bottom-cta p {
+      font-size: 18px;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 40px;
+    }
+
+    /* ============================================
+       FOOTER
+    ============================================ */
+    .footer {
+      height: 80px;
+      background: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 48px;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .footer-text {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.5);
+      text-align: center;
+    }
+
+    /* ============================================
+       RESPONSIVE: TABLET (768px - 1199px)
+    ============================================ */
+    @media (max-width: 1199px) {
+      .navbar {
+        padding: 0 32px;
+      }
+
+      .section {
+        padding: 80px 32px;
+      }
+
+      .business-cards {
+        padding: 80px 32px;
+      }
+
+      .numbers {
+        padding: 64px 32px;
+      }
+
+      .case-preview {
+        padding: 64px 32px;
+      }
+
+      .bottom-cta {
+        padding: 80px 32px;
+      }
+
+      .hero-title {
+        font-size: 40px;
+      }
+
+      .number-value {
+        font-size: 48px;
+      }
+    }
+
+    /* ============================================
+       RESPONSIVE: MOBILE (< 768px)
+    ============================================ */
+    @media (max-width: 767px) {
+      .navbar {
+        padding: 0 16px;
+      }
+
+      .navbar-links {
+        display: none;
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background: rgba(10, 22, 40, 0.98);
+        flex-direction: column;
+        padding: 24px;
+        gap: 16px;
+      }
+
+      .navbar-links.active {
+        display: flex;
+      }
+
+      .navbar-burger {
+        display: flex;
+      }
+
+      .navbar-burger.active span:nth-child(1) {
+        transform: rotate(45deg) translate(5px, 5px);
+      }
+      .navbar-burger.active span:nth-child(2) {
+        opacity: 0;
+      }
+      .navbar-burger.active span:nth-child(3) {
+        transform: rotate(-45deg) translate(5px, -5px);
+      }
+
+      .section {
+        padding: 64px 16px;
+      }
+
+      .business-cards {
+        padding: 64px 16px;
+      }
+
+      .numbers {
+        padding: 48px 16px;
+      }
+
+      .case-preview {
+        padding: 48px 16px;
+      }
+
+      .bottom-cta {
+        padding: 64px 16px;
+      }
+
+      .hero {
+        padding: 100px 16px 60px;
+      }
+
+      .hero-title {
+        font-size: 32px;
+      }
+
+      .hero-subtitle {
+        font-size: 18px;
+      }
+
+      .hero-cta .btn-primary {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .section-title {
+        font-size: 28px;
+        margin-bottom: 48px;
+      }
+
+      .cards-grid {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .business-card {
+        max-width: 100%;
+        width: 100%;
+      }
+
+      .numbers-grid {
+        flex-direction: column;
+        gap: 32px;
+      }
+
+      .number-value {
+        font-size: 48px;
+      }
+
+      .case-card {
+        flex-direction: column;
+        max-width: 100%;
+      }
+
+      .case-image {
+        width: 100%;
+        height: 200px;
+      }
+
+      .case-content {
+        width: 100%;
+        padding: 24px;
+      }
+
+      .bottom-cta h2 {
+        font-size: 28px;
+      }
+
+      .footer {
+        padding: 0 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================
+       NAVBAR
+  ============================================ -->
+  <nav class="navbar">
+    <a href="#" class="navbar-logo">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="32" height="32" rx="8" fill="#00D4AA"/>
+        <path d="M8 16L14 22L24 10" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      妙链科技
+    </a>
+    <ul class="navbar-links" id="navLinks">
+      <li><a href="#">首页</a></li>
+      <li><a href="#business">业务</a></li>
+      <li><a href="#cases">案例</a></li>
+      <li><a href="#contact">联系</a></li>
+    </ul>
+    <div class="navbar-burger" id="navBurger">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </nav>
+
+  <!-- ============================================
+       HERO SECTION
+  ============================================ -->
+  <section class="hero">
+    <div class="hero-particles">
+      <canvas id="particlesCanvas"></canvas>
+    </div>
+    <div class="hero-content">
+      <h1 class="hero-title">AI 驱动商业创新<br>从概念到落地</h1>
+      <p class="hero-subtitle">妙链科技专注于将人工智能技术深度融合于工业设计、<br>产品规划与电商运营三大核心领域，助力企业实现数字化转型。</p>
+      <div class="hero-cta">
+        <a href="#contact" class="btn-primary">
+          预约咨询
+          <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8H13M13 8L8 3M13 8L8 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       BUSINESS CARDS SECTION
+  ============================================ -->
+  <section class="business-cards" id="business">
+    <h2 class="section-title reveal">三大核心业务</h2>
+    <div class="cards-grid">
+      <!-- Card 1: AI+工业设计 -->
+      <div class="business-card reveal" style="transition-delay: 0ms;">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <h3 class="card-title">AI + 工业设计</h3>
+        <p class="card-desc">通过生成式 AI 与参数化设计工具链，大幅缩短产品设计周期。从概念草图到工程图纸，智能工具赋能创意高效落地。</p>
+        <a href="#" class="btn-secondary">
+          了解更多
+          <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8H13M13 8L8 3M13 8L8 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Card 2: AI+产品规划 -->
+      <div class="business-card reveal" style="transition-delay: 100ms;">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M3 9h18"/>
+            <path d="M9 21V9"/>
+          </svg>
+        </div>
+        <h3 class="card-title">AI + 产品规划</h3>
+        <p class="card-desc">基于市场洞察与用户行为数据，AI 辅助产品路线图制定、需求优先级排序与迭代计划优化，降低决策风险。</p>
+        <a href="#" class="btn-secondary">
+          了解更多
+          <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8H13M13 8L8 3M13 8L8 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Card 3: AI+电商运营 -->
+      <div class="business-card reveal" style="transition-delay: 200ms;">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"/>
+            <circle cx="20" cy="21" r="1"/>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+          </svg>
+        </div>
+        <h3 class="card-title">AI + 电商运营</h3>
+        <p class="card-desc">智能选品、动态定价、内容生成与精准投放，AI 全链路赋能电商运营，提升转化率与客户复购率。</p>
+        <a href="#" class="btn-secondary">
+          了解更多
+          <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8H13M13 8L8 3M13 8L8 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       NUMBERS SECTION
+  ============================================ -->
+  <section class="numbers" id="numbers">
+    <div class="numbers-grid">
+      <div class="number-block reveal" style="transition-delay: 0ms;">
+        <div class="number-value">200<span class="number-unit">+</span></div>
+        <div class="number-label">服务企业客户</div>
+      </div>
+      <div class="number-block reveal" style="transition-delay: 100ms;">
+        <div class="number-value">50<span class="number-unit">%</span></div>
+        <div class="number-label">平均效率提升</div>
+      </div>
+      <div class="number-block reveal" style="transition-delay: 200ms;">
+        <div class="number-value">30<span class="number-unit">+</span></div>
+        <div class="number-label">覆盖行业领域</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       CASE PREVIEW SECTION
+  ============================================ -->
+  <section class="case-preview" id="cases">
+    <h2 class="section-title reveal">客户案例</h2>
+    <div class="case-card reveal" style="transition-delay: 0ms;">
+      <div class="case-image">
+        <img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600&h=400&fit=crop" alt="工业设计案例" loading="lazy">
+      </div>
+      <div class="case-content">
+        <span class="case-tag">制造业</span>
+        <h3 class="case-title">某头部家电品牌产品线升级</h3>
+        <p class="case-desc">通过 AI 辅助设计系统，在 3 个月内完成从概念到量产的整套新品设计，设计周期缩短 60%，首批产品上市即成爆款。</p>
+        <a href="#" class="btn-secondary">
+          查看详情
+          <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8H13M13 8L8 3M13 8L8 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       BOTTOM CTA SECTION
+  ============================================ -->
+  <section class="bottom-cta" id="contact">
+    <div class="bottom-cta-content reveal">
+      <h2>开启您的 AI 转型之旅</h2>
+      <p>与妙链科技专家团队深入沟通，获取定制化解决方案</p>
+      <a href="mailto:contact@miaolian.tech" class="btn-primary">
+        立即预约
+        <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8H13M13 8L8 3M13 8L8 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============================================
+       FOOTER
+  ============================================ -->
+  <footer class="footer">
+    <p class="footer-text">© 2026 妙链科技 Miaolian Technology. All rights reserved.</p>
+  </footer>
+
+  <!-- ============================================
+       JAVASCRIPT
+  ============================================ -->
+  <script>
+    // --------------------------------------------
+    // IntersectionObserver for scroll animations
+    // --------------------------------------------
+    const observerOptions = {
+      threshold: 0.15,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+      observer.observe(el);
+    });
+
+    // --------------------------------------------
+    // Navbar Burger Menu Toggle
+    // --------------------------------------------
+    const burger = document.getElementById('navBurger');
+    const navLinks = document.getElementById('navLinks');
+
+    burger.addEventListener('click', () => {
+      burger.classList.toggle('active');
+      navLinks.classList.toggle('active');
+    });
+
+    // Close burger menu when a link is clicked
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        burger.classList.remove('active');
+        navLinks.classList.remove('active');
+      });
+    });
+
+    // --------------------------------------------
+    // Hero Particles Animation (Canvas)
+    // --------------------------------------------
+    (function initParticles() {
+      const canvas = document.getElementById('particlesCanvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let animFrame;
+
+      function resize() {
+        canvas.width = canvas.parentElement.offsetWidth;
+        canvas.height = canvas.parentElement.offsetHeight;
+      }
+
+      function createParticle() {
+        return {
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          radius: Math.random() * 1.5 + 0.5,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: (Math.random() - 0.5) * 0.3,
+          alpha: Math.random() * 0.5 + 0.2
+        };
+      }
+
+      function init() {
+        resize();
+        particles = [];
+        const count = Math.floor((canvas.width * canvas.height) / 15000);
+        for (let i = 0; i < count; i++) {
+          particles.push(createParticle());
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        particles.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(0, 212, 170, ${p.alpha})`;
+          ctx.fill();
+
+          // Update position
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // Wrap around edges
+          if (p.x < 0) p.x = canvas.width;
+          if (p.x > canvas.width) p.x = 0;
+          if (p.y < 0) p.y = canvas.height;
+          if (p.y > canvas.height) p.y = 0;
+        });
+
+        // Draw connecting lines for nearby particles
+        particles.forEach((p1, i) => {
+          particles.slice(i + 1).forEach(p2 => {
+            const dx = p1.x - p2.x;
+            const dy = p1.y - p2.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 120) {
+              ctx.beginPath();
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `rgba(0, 212, 170, ${0.1 * (1 - dist / 120)})`;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          });
+        });
+
+        animFrame = requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', () => {
+        resize();
+      });
+
+      init();
+      draw();
+    })();
+  </script>
+</body>
+</html>
