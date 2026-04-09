@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI+工业设计 - 妙链科技</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================
+       CSS RESET & VARIABLES
+    ============================================ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --color-primary: #0A1628;
+      --color-accent: #00D4AA;
+      --color-accent-hover: #00B894;
+      --color-accent-glow: rgba(0, 212, 170, 0.2);
+      --color-bg-light: #FFFFFF;
+      --color-bg-subtle: #F7F9FC;
+      --color-text-dark: #0A1628;
+      --color-text-light: #FFFFFF;
+      --color-text-muted: #8A9BB0;
+      --color-border: rgba(255, 255, 255, 0.1);
+      --color-border-dark: rgba(10, 22, 40, 0.1);
+      --font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --shadow-card: 0 4px 24px rgba(10, 22, 40, 0.08);
+      --shadow-card-hover: 0 8px 40px rgba(10, 22, 40, 0.16);
+      --shadow-glow: 0 0 24px rgba(0, 212, 170, 0.3);
+      --radius-card: 12px;
+      --radius-btn: 8px;
+      --transition-fast: 0.2s ease;
+      --transition-slow: 0.6s ease-out;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-family);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--color-text-dark);
+      background: var(--color-bg-light);
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--color-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--color-accent); border-radius: 3px; }
+
+    /* ============================================
+       UTILITY: ANIMATION
+    ============================================ */
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity var(--transition-slow), transform var(--transition-slow); }
+    .reveal.revealed { opacity: 1; transform: translateY(0); }
+    .reveal-left { opacity: 0; transform: translateX(-24px); transition: opacity var(--transition-slow), transform var(--transition-slow); }
+    .reveal-left.revealed { opacity: 1; transform: translateX(0); }
+    .reveal-right { opacity: 0; transform: translateX(24px); transition: opacity var(--transition-slow), transform var(--transition-slow); }
+    .reveal-right.revealed { opacity: 1; transform: translateX(0); }
+
+    /* ============================================
+       NAVBAR
+    ============================================ */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 64px;
+      background: rgba(10, 22, 40, 0.92); backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px); z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px;
+    }
+    .navbar-logo {
+      font-size: 20px; font-weight: 700; color: var(--color-text-light);
+      text-decoration: none; display: flex; align-items: center; gap: 8px;
+    }
+    .navbar-logo svg { width: 32px; height: 32px; }
+    .navbar-links { display: flex; align-items: center; gap: 32px; list-style: none; }
+    .navbar-links a {
+      color: rgba(255, 255, 255, 0.7); text-decoration: none; font-size: 14px;
+      transition: color var(--transition-fast); position: relative; padding-bottom: 4px;
+    }
+    .navbar-links a::after {
+      content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px;
+      background: var(--color-accent); transition: width var(--transition-fast);
+    }
+    .navbar-links a:hover { color: var(--color-text-light); }
+    .navbar-links a:hover::after { width: 100%; }
+    .navbar-burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 8px; }
+    .navbar-burger span { width: 24px; height: 2px; background: var(--color-text-light); transition: var(--transition-fast); }
+    .navbar-links.active { display: flex; }
+    .navbar-burger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .navbar-burger.active span:nth-child(2) { opacity: 0; }
+    .navbar-burger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    /* ============================================
+       BUTTONS
+    ============================================ */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 32px; background: var(--color-accent);
+      color: var(--color-text-light); border: none; border-radius: var(--radius-btn);
+      font-size: 16px; font-weight: 600; font-family: var(--font-family);
+      cursor: pointer; transition: background var(--transition-fast), box-shadow var(--transition-fast);
+      text-decoration: none;
+    }
+    .btn-primary:hover { background: var(--color-accent-hover); box-shadow: 0 0 20px rgba(0, 212, 170, 0.4); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 24px; background: transparent;
+      color: var(--color-text-light); border: 1.5px solid rgba(255,255,255,0.4);
+      border-radius: var(--radius-btn); font-size: 16px; font-weight: 600;
+      font-family: var(--font-family); cursor: pointer; transition: all var(--transition-fast);
+      text-decoration: none;
+    }
+    .btn-secondary:hover { border-color: var(--color-accent); color: var(--color-accent); }
+    .btn-arrow { transition: transform var(--transition-fast); }
+    .btn-secondary:hover .btn-arrow { transform: translateX(4px); }
+
+    /* ============================================
+       BANNER
+    ============================================ */
+    .banner {
+      height: 280px; background: var(--color-primary);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; padding: 80px 48px 0;
+    }
+    .banner::before {
+      content: ''; position: absolute; top: 0; right: 0;
+      width: 70%; height: 100%;
+      background: radial-gradient(ellipse at 80% 30%, rgba(0, 212, 170, 0.18) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .banner::after {
+      content: ''; position: absolute; bottom: 0; left: 0;
+      width: 50%; height: 60%;
+      background: radial-gradient(ellipse at 20% 80%, rgba(0, 212, 170, 0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .banner-content { position: relative; z-index: 1; text-align: center; max-width: 800px; }
+    .banner-title {
+      font-size: 48px; font-weight: 700; color: var(--color-text-light);
+      line-height: 1.1; margin-bottom: 12px; opacity: 0; transform: translateY(20px);
+      animation: fadeInUp 0.5s ease-out 0.1s forwards;
+    }
+    .banner-subtitle {
+      font-size: 18px; color: var(--color-accent); font-weight: 600;
+      letter-spacing: 1px; margin-bottom: 16px; opacity: 0; transform: translateY(20px);
+      animation: fadeInUp 0.5s ease-out 0.2s forwards;
+    }
+    .banner-desc {
+      font-size: 16px; color: rgba(255,255,255,0.7); line-height: 1.6;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeInUp 0.5s ease-out 0.3s forwards;
+    }
+    @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+    /* ============================================
+       SECTION COMMON
+    ============================================ */
+    .section { padding: 96px 48px; }
+    .section-dark { background: var(--color-primary); color: var(--color-text-light); }
+    .section-light { background: var(--color-bg-light); }
+    .section-subtle { background: var(--color-bg-subtle); }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .section-title { font-size: 32px; font-weight: 700; text-align: center; margin-bottom: 64px; }
+    .section-title.dark { color: var(--color-text-dark); }
+    .section-title.light { color: var(--color-text-light); }
+
+    /* ============================================
+       ABILITIES (3-column cards)
+    ============================================ */
+    .abilities-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+      max-width: 1200px; margin: 0 auto;
+    }
+    .ability-card {
+      background: var(--color-bg-light); border-radius: var(--radius-card);
+      padding: 40px 32px; box-shadow: var(--shadow-card);
+      border-top: 3px solid transparent;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+    }
+    .ability-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-card-hover); border-top-color: var(--color-accent); }
+    .ability-icon {
+      width: 56px; height: 56px; background: var(--color-accent-glow);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px;
+    }
+    .ability-icon svg { width: 28px; height: 28px; color: var(--color-accent); }
+    .ability-title { font-size: 18px; font-weight: 700; color: var(--color-text-dark); margin-bottom: 12px; }
+    .ability-desc { font-size: 15px; color: var(--color-text-muted); line-height: 1.7; }
+
+    /* ============================================
+       PAIN POINT COMPARISON
+    ============================================ */
+    .comparison-wrapper { max-width: 1200px; margin: 0 auto; }
+    .comparison-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+    }
+    .comparison-col h3 { font-size: 18px; font-weight: 700; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 2px solid; }
+    .comparison-col.pain h3 { color: #E05B5B; border-color: #E05B5B; }
+    .comparison-col.solution h3 { color: var(--color-accent); border-color: var(--color-accent); }
+    .comparison-item {
+      background: var(--color-bg-light); border-radius: var(--radius-card);
+      padding: 24px; margin-bottom: 16px; box-shadow: var(--shadow-card);
+      transition: transform var(--transition-fast);
+    }
+    .comparison-item:hover { transform: translateX(4px); }
+    .comparison-item p { font-size: 15px; color: var(--color-text-dark); line-height: 1.7; }
+    .comparison-col.pain .comparison-item { border-left: 3px solid #E05B5B; }
+    .comparison-col.solution .comparison-item { border-left: 3px solid var(--color-accent); }
+
+    /* ============================================
+       CASE CARDS
+    ============================================ */
+    .cases-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px;
+      max-width: 1200px; margin: 0 auto;
+    }
+    .case-card {
+      background: var(--color-bg-light); border-radius: var(--radius-card);
+      overflow: hidden; box-shadow: var(--shadow-card);
+      transition: box-shadow var(--transition-fast);
+    }
+    .case-card:hover { box-shadow: var(--shadow-card-hover); }
+    .case-card-image { height: 200px; overflow: hidden; }
+    .case-card-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+    .case-card:hover .case-card-image img { transform: scale(1.04); }
+    .case-card-body { padding: 32px; }
+    .case-tag {
+      display: inline-block; padding: 4px 12px; background: var(--color-accent);
+      color: var(--color-text-light); font-size: 12px; font-weight: 600;
+      border-radius: 4px; margin-bottom: 12px;
+    }
+    .case-name { font-size: 18px; font-weight: 700; color: var(--color-text-dark); margin-bottom: 8px; }
+    .case-metric { font-size: 14px; color: var(--color-text-muted); margin-bottom: 16px; }
+    .case-quote {
+      font-size: 14px; color: var(--color-text-muted); font-style: italic;
+      border-left: 3px solid var(--color-accent); padding-left: 12px; line-height: 1.6;
+    }
+
+    /* ============================================
+       WORKFLOW
+    ============================================ */
+    .workflow-steps {
+      display: flex; gap: 24px; max-width: 1200px; margin: 0 auto;
+      position: relative;
+    }
+    .workflow-steps::before {
+      content: ''; position: absolute; top: 44px; left: 88px; right: 88px;
+      height: 2px; background: rgba(255,255,255,0.15);
+    }
+    .workflow-step {
+      flex: 1; text-align: center; position: relative; z-index: 1;
+    }
+    .step-node {
+      width: 88px; height: 88px; border-radius: 50%;
+      background: rgba(10, 22, 40, 0.6);
+      border: 2px solid rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .step-node.ai-node {
+      border-color: var(--color-accent);
+      box-shadow: var(--shadow-glow), inset 0 0 20px rgba(0, 212, 170, 0.1);
+      animation: pulseGlow 2.5s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 16px rgba(0, 212, 170, 0.3), inset 0 0 16px rgba(0, 212, 170, 0.08); }
+      50% { box-shadow: 0 0 32px rgba(0, 212, 170, 0.5), inset 0 0 24px rgba(0, 212, 170, 0.15); }
+    }
+    .step-node svg { width: 36px; height: 36px; color: rgba(255,255,255,0.6); }
+    .step-node.ai-node svg { color: var(--color-accent); }
+    .step-label {
+      font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.4);
+      letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .step-title { font-size: 15px; font-weight: 700; color: var(--color-text-light); margin-bottom: 8px; }
+    .step-desc { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.6; }
+
+    /* ============================================
+       CTA SECTION
+    ============================================ */
+    .cta-section {
+      padding: 96px 48px; background: var(--color-primary);
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .cta-section::before {
+      content: ''; position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px; height: 300px;
+      background: radial-gradient(ellipse, rgba(0, 212, 170, 0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-content { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; }
+    .cta-title { font-size: 32px; font-weight: 700; color: var(--color-text-light); margin-bottom: 32px; }
+    .cta-buttons { display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap; }
+
+    /* ============================================
+       FOOTER
+    ============================================ */
+    .footer {
+      height: 80px; background: var(--color-primary);
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 48px; border-top: 1px solid var(--color-border);
+    }
+    .footer-text { font-size: 14px; color: rgba(255,255,255,0.5); text-align: center; }
+
+    /* ============================================
+       RESPONSIVE: TABLET
+    ============================================ */
+    @media (max-width: 1199px) {
+      .navbar { padding: 0 32px; }
+      .section { padding: 80px 32px; }
+      .banner { height: 240px; padding: 80px 32px 0; }
+      .banner-title { font-size: 36px; }
+      .abilities-grid { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+      .ability-card { padding: 32px 24px; }
+      .comparison-grid { gap: 24px; }
+      .workflow-steps { gap: 16px; }
+      .workflow-steps::before { left: 72px; right: 72px; }
+      .step-node { width: 72px; height: 72px; }
+      .step-node svg { width: 28px; height: 28px; }
+      .step-title { font-size: 14px; }
+      .step-desc { font-size: 12px; }
+    }
+
+    /* ============================================
+       RESPONSIVE: MOBILE
+    ============================================ */
+    @media (max-width: 767px) {
+      .navbar { padding: 0 16px; }
+      .navbar-links { display: none; position: absolute; top: 64px; left: 0; right: 0; background: rgba(10, 22, 40, 0.98); flex-direction: column; padding: 24px; gap: 16px; }
+      .navbar-burger { display: flex; }
+      .section { padding: 64px 16px; }
+      .banner { height: 200px; padding: 80px 16px 0; }
+      .banner-title { font-size: 28px; }
+      .banner-subtitle { font-size: 16px; }
+      .banner-desc { font-size: 14px; }
+      .section-title { font-size: 26px; margin-bottom: 48px; }
+      .abilities-grid { grid-template-columns: 1fr; gap: 24px; }
+      .ability-card { padding: 28px 24px; }
+      .comparison-grid { grid-template-columns: 1fr; gap: 24px; }
+      .cases-grid { grid-template-columns: 1fr; gap: 24px; }
+      .workflow-steps { flex-direction: column; gap: 32px; }
+      .workflow-steps::before { display: none; }
+      .step-node { width: 64px; height: 64px; margin-bottom: 16px; }
+      .step-node svg { width: 24px; height: 24px; }
+      .cta-section { padding: 64px 16px; }
+      .cta-title { font-size: 26px; }
+      .cta-buttons { flex-direction: column; }
+      .cta-buttons .btn-primary, .cta-buttons .btn-secondary { width: 100%; justify-content: center; }
+      .footer { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================
+       NAVBAR
+  ============================================ -->
+  <nav class="navbar">
+    <a href="index.html" class="navbar-logo">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="32" height="32" rx="8" fill="#00D4AA"/>
+        <path d="M8 16L14 22L24 10" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      妙链科技
+    </a>
+    <ul class="navbar-links" id="navLinks">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="industrial-design.html">AI+工业设计</a></li>
+      <li><a href="#cases">案例</a></li>
+      <li><a href="contact.html">联系</a></li>
+    </ul>
+    <div class="navbar-burger" id="navBurger">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- ============================================
+       BANNER
+  ============================================ -->
+  <section class="banner">
+    <div class="banner-content">
+      <h1 class="banner-title">AI+工业设计</h1>
+      <p class="banner-subtitle">AI + INDUSTRIAL DESIGN</p>
+      <p class="banner-desc">将工业设计效率提升 50%，同时保障交付品质与周期可控</p>
+    </div>
+  </section>
+
+  <!-- ============================================
+       ABILITIES
+  ============================================ -->
+  <section class="section section-light" id="abilities">
+    <h2 class="section-title dark reveal">三大核心能力</h2>
+    <div class="abilities-grid">
+      <!-- Ability 1 -->
+      <div class="ability-card reveal" style="transition-delay: 0ms;">
+        <div class="ability-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+          </svg>
+        </div>
+        <h3 class="ability-title">AI 辅助概念生成</h3>
+        <p class="ability-desc">在项目初期，AI 基于需求参数、行业趋势与品牌语言，快速生成多个概念方向供团队筛选决策，大幅缩短前期的头脑风暴与方向确认周期。</p>
+      </div>
+      <!-- Ability 2 -->
+      <div class="ability-card reveal" style="transition-delay: 100ms;">
+        <div class="ability-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+          </svg>
+        </div>
+        <h3 class="ability-title">智能结构与工艺评审</h3>
+        <p class="ability-desc">AI 对接工程结构与制造工艺数据库，在设计阶段自动识别干涉、装配困难、成本异常等风险点，替代人工逐一排查，实现"设计即评审"。</p>
+      </div>
+      <!-- Ability 3 -->
+      <div class="ability-card reveal" style="transition-delay: 200ms;">
+        <div class="ability-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"/>
+            <path d="M8 21h8M12 17v4"/>
+            <path d="M7 10l3 3 5-5"/>
+          </svg>
+        </div>
+        <h3 class="ability-title">设计资产智能复用</h3>
+        <p class="ability-desc">AI 自动提取过往项目中的可复用组件、材质库与设计语言，新项目可一键调用并智能适配，避免重复造轮子，保证家族产品视觉一致性。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       PAIN POINT COMPARISON
+  ============================================ -->
+  <section class="section section-subtle" id="comparison">
+    <h2 class="section-title dark reveal">痛点与解决方案</h2>
+    <div class="comparison-wrapper">
+      <div class="comparison-grid">
+        <!-- Pain Column -->
+        <div class="comparison-col pain">
+          <h3>客户痛点</h3>
+          <div class="comparison-item reveal-left" style="transition-delay: 0ms;">
+            <p>项目周期紧，设计方案反复修改，从概念到交付往往超过预期 2~3 个月</p>
+          </div>
+          <div class="comparison-item reveal-left" style="transition-delay: 80ms;">
+            <p>资深设计师资源有限，高重复性的出图、对接工作占用大量工时，设计师疲于应付</p>
+          </div>
+          <div class="comparison-item reveal-left" style="transition-delay: 160ms;">
+            <p>设计品质依赖个人经验，不同设计师、不同项目之间一致性难以保证</p>
+          </div>
+        </div>
+        <!-- Solution Column -->
+        <div class="comparison-col solution">
+          <h3>对应解决方案</h3>
+          <div class="comparison-item reveal-right" style="transition-delay: 0ms;">
+            <p>AI 在概念阶段批量输出方向，结构评审同步进行，整体交付周期压缩 40%~60%</p>
+          </div>
+          <div class="comparison-item reveal-right" style="transition-delay: 80ms;">
+            <p>AI 承担方案生成、图纸标注、BOM 整理等标准化工作，设计师专注创意决策与客户沟通</p>
+          </div>
+          <div class="comparison-item reveal-right" style="transition-delay: 160ms;">
+            <p>AI 将企业设计规范固化为可执行规则，每次评审均基于同一标准，输出品质稳定可追溯</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       CASE STUDIES
+  ============================================ -->
+  <section class="section section-light" id="cases">
+    <h2 class="section-title dark reveal">客户案例</h2>
+    <div class="cases-grid">
+      <!-- Case 1 -->
+      <div class="case-card reveal" style="transition-delay: 0ms;">
+        <div class="case-card-image">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=300&fit=crop" alt="智能家电案例" loading="lazy">
+        </div>
+        <div class="case-card-body">
+          <span class="case-tag">智能硬件</span>
+          <h3 class="case-name">智能家电品牌 · 产品线设计效率提升</h3>
+          <p class="case-metric">单 SKU 设计周期压缩 42% · 年度外包支出减少 260 万元</p>
+          <blockquote class="case-quote">"以前每个项目都要从零开始，现在 AI 直接从历史库里找相似结构适配，我们的设计师终于能把精力放在真正的创意上。"</blockquote>
+        </div>
+      </div>
+      <!-- Case 2 -->
+      <div class="case-card reveal" style="transition-delay: 120ms;">
+        <div class="case-card-image">
+          <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=300&fit=crop" alt="消费电子案例" loading="lazy">
+        </div>
+        <div class="case-card-body">
+          <span class="case-tag">消费电子</span>
+          <h3 class="case-name">消费电子出海品牌 · 多品类设计一致性保障</h3>
+          <p class="case-metric">设计规范一致性从 72% 提升至 96% · 新品类复用率达 65%</p>
+          <blockquote class="case-quote">"我们的产品要在十几个国家同时上市，设计团队只有 8 个人。现在 AI 帮我们自动检查，规范一致性再也不是问题。"</blockquote>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       WORKFLOW
+  ============================================ -->
+  <section class="section section-dark" id="workflow">
+    <h2 class="section-title light reveal">AI 介入工作流</h2>
+    <div class="workflow-steps">
+      <!-- Step 1 -->
+      <div class="workflow-step reveal" style="transition-delay: 0ms;">
+        <div class="step-node ai-node">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+            <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+          </svg>
+        </div>
+        <p class="step-label">Step 1</p>
+        <h4 class="step-title">需求解析与任务拆解</h4>
+        <p class="step-desc">项目经理输入产品需求，AI 自动拆解为设计任务清单，生成设计简报初稿</p>
+      </div>
+      <!-- Step 2 -->
+      <div class="workflow-step reveal" style="transition-delay: 100ms;">
+        <div class="step-node ai-node">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <p class="step-label">Step 2</p>
+        <h4 class="step-title">AI 批量概念方案生成</h4>
+        <p class="step-desc">AI 在行业设计模型上批量生成 6~12 个外观方案，附优劣势分析，设计师筛选后深化</p>
+      </div>
+      <!-- Step 3 -->
+      <div class="workflow-step reveal" style="transition-delay: 200ms;">
+        <div class="step-node ai-node">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+          </svg>
+        </div>
+        <p class="step-label">Step 3</p>
+        <h4 class="step-title">智能结构与工艺评审</h4>
+        <p class="step-desc">AI 自动检查干涉、装配可行性、模具成本，输出评审报告，标记高风险项</p>
+      </div>
+      <!-- Step 4 -->
+      <div class="workflow-step reveal" style="transition-delay: 300ms;">
+        <div class="step-node">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"/>
+            <path d="M8 21h8M12 17v4"/>
+            <path d="M7 8h10M7 12h6"/>
+          </svg>
+        </div>
+        <p class="step-label">Step 4</p>
+        <h4 class="step-title">设计资产归档与复用推荐</h4>
+        <p class="step-desc">AI 自动提取可复用组件归档至资产库，新项目启动时智能推荐相关历史资产</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       CTA SECTION
+  ============================================ -->
+  <section class="cta-section">
+    <div class="cta-content reveal">
+      <h2 class="cta-title">开启 AI 驱动的工业设计新范式</h2>
+      <div class="cta-buttons">
+        <a href="contact.html" class="btn-primary">
+          预约工业设计 AI Demo
+          <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8H13M13 8L8 3M13 8L8 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <a href="#" class="btn-secondary">
+          下载《AI+工业设计落地白皮书》
+          <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 3v7M5 7l3 3 3-3M3 13h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       FOOTER
+  ============================================ -->
+  <footer class="footer">
+    <p class="footer-text">© 2026 妙链科技 Miaolian Technology. All rights reserved.</p>
+  </footer>
+
+  <!-- ============================================
+       JAVASCRIPT
+  ============================================ -->
+  <script>
+    // IntersectionObserver for scroll animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => observer.observe(el));
+
+    // Navbar burger menu
+    const burger = document.getElementById('navBurger');
+    const navLinks = document.getElementById('navLinks');
+    burger.addEventListener('click', () => {
+      burger.classList.toggle('active');
+      navLinks.classList.toggle('active');
+    });
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        burger.classList.remove('active');
+        navLinks.classList.remove('active');
+      });
+    });
+  </script>
+</body>
+</html>
