@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>案例详情 | 某头部智能家电品牌 × AI工业设计</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #0A1628;
+      --primary-light: #122035;
+      --accent: #00D4AA;
+      --accent-dark: #00A88A;
+      --text-dark: #1A1A2E;
+      --text-muted: #6B7280;
+      --text-light: #9CA3AF;
+      --bg-light: #F8FAFC;
+      --white: #FFFFFF;
+      --border: #E5E7EB;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Source Han Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-dark);
+      background: var(--bg-light);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Animations */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .stagger-1 { transition-delay: 0.1s; }
+    .stagger-2 { transition-delay: 0.2s; }
+    .stagger-3 { transition-delay: 0.3s; }
+    .stagger-4 { transition-delay: 0.4s; }
+
+    /* ========== NavBar ========== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: var(--primary);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 0 48px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .navbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--white);
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: -0.5px;
+    }
+    .navbar-logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .navbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      list-style: none;
+    }
+    .navbar-nav a {
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .navbar-nav a:hover { color: var(--white); }
+    .navbar-cta {
+      background: var(--accent);
+      color: var(--primary);
+      border: none;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .navbar-cta:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+    .navbar-mobile-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    /* ========== Hero Section ========== */
+    .case-hero {
+      background: var(--primary);
+      padding: 160px 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .case-hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(0,212,170,0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 24px;
+    }
+    .breadcrumb a { color: rgba(255,255,255,0.5); text-decoration: none; transition: color 0.2s; }
+    .breadcrumb a:hover { color: var(--accent); }
+    .breadcrumb span { opacity: 0.4; }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,212,170,0.15);
+      border: 1px solid rgba(0,212,170,0.3);
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+    .hero-title {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1.15;
+      margin-bottom: 16px;
+      max-width: 800px;
+      letter-spacing: -1px;
+    }
+    .hero-subtitle {
+      font-size: clamp(16px, 2vw, 20px);
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 48px;
+      max-width: 600px;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      max-width: 700px;
+    }
+    .hero-stat {
+      text-align: left;
+    }
+    .hero-stat-value {
+      font-size: clamp(36px, 5vw, 52px);
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 8px;
+      letter-spacing: -2px;
+    }
+    .hero-stat-label {
+      font-size: 14px;
+      color: rgba(255,255,255,0.5);
+      font-weight: 500;
+    }
+
+    /* ========== Case Content ========== */
+    .case-content {
+      background: var(--bg-light);
+      padding: 80px 48px;
+    }
+    .content-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 56px;
+      max-width: 1000px;
+      margin: 0 auto 40px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 20px rgba(0,0,0,0.03);
+    }
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 24px;
+      letter-spacing: -0.5px;
+    }
+    .section-text {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    /* Client Background */
+    .client-background p {
+      font-size: 17px;
+      color: #4B5563;
+      line-height: 1.9;
+    }
+
+    /* Challenges */
+    .challenges-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 32px;
+    }
+    .challenge-card {
+      background: var(--bg-light);
+      border-radius: 16px;
+      padding: 28px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .challenge-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+    }
+    .challenge-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(0,212,170,0.1);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+    .challenge-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    .challenge-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* Solutions */
+    .solutions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 32px;
+    }
+    .solution-card {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      border-radius: 16px;
+      padding: 28px;
+      color: var(--white);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .solution-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(10,22,40,0.2);
+    }
+    .solution-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(0,212,170,0.2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+    .solution-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+    .solution-desc {
+      font-size: 14px;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.7;
+    }
+
+    /* Quantified Results */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-top: 32px;
+    }
+    .result-card {
+      background: var(--bg-light);
+      border-radius: 16px;
+      padding: 28px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .result-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+    }
+    .result-value {
+      font-size: clamp(28px, 3.5vw, 40px);
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+    }
+    .result-unit {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .result-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    .result-change {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(0,212,170,0.1);
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-top: 10px;
+    }
+
+    /* Testimonial */
+    .testimonial {
+      background: linear-gradient(135deg, var(--primary) 0%, #0F2038 100%);
+      border-radius: 20px;
+      padding: 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    .testimonial::before {
+      content: '"';
+      position: absolute;
+      top: -20px;
+      left: 32px;
+      font-size: 200px;
+      color: rgba(0,212,170,0.06);
+      font-family: Georgia, serif;
+      line-height: 1;
+    }
+    .testimonial-text {
+      font-size: 20px;
+      color: var(--white);
+      line-height: 1.8;
+      margin-bottom: 32px;
+      position: relative;
+      font-style: italic;
+    }
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .testimonial-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .testimonial-info h4 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--white);
+    }
+    .testimonial-info p {
+      font-size: 14px;
+      color: rgba(255,255,255,0.5);
+      margin-top: 2px;
+    }
+
+    /* ========== Related Cases ========== */
+    .related-section {
+      background: var(--bg-light);
+      padding: 0 48px 80px;
+    }
+    .related-section .section-header {
+      max-width: 1000px;
+      margin: 0 auto 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .related-section .section-title {
+      margin-bottom: 0;
+    }
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .related-card {
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      text-decoration: none;
+      transition: transform 0.3s, box-shadow 0.3s;
+      display: block;
+    }
+    .related-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+    }
+    .related-card-img {
+      height: 160px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      opacity: 0.8;
+    }
+    .related-card-body {
+      padding: 24px;
+    }
+    .related-card-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .related-card-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .related-card-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ========== Bottom CTA ========== */
+    .bottom-cta {
+      background: var(--primary);
+      padding: 80px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .bottom-cta::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(ellipse at 50% 100%, rgba(0,212,170,0.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .bottom-cta h2 {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+    }
+    .bottom-cta p {
+      font-size: 18px;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 36px;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .cta-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--primary);
+      border: none;
+      padding: 16px 36px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      transform: translateY(-2px);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 16px 36px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-secondary:hover {
+      border-color: rgba(255,255,255,0.5);
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* ========== Footer ========== */
+    .footer {
+      background: #060E1A;
+      padding: 48px;
+    }
+    .footer-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--white);
+      font-weight: 700;
+      font-size: 18px;
+      text-decoration: none;
+    }
+    .footer-logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+    .footer-links a {
+      color: rgba(255,255,255,0.4);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-copy {
+      color: rgba(255,255,255,0.3);
+      font-size: 13px;
+    }
+
+    /* ========== Responsive ========== */
+    @media (max-width: 1199px) {
+      .results-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-stats { max-width: 600px; }
+    }
+    @media (max-width: 1024px) {
+      .challenges-grid, .solutions-grid { grid-template-columns: 1fr; gap: 16px; }
+      .navbar { padding: 0 24px; }
+      .case-hero { padding: 140px 24px 60px; }
+      .case-content { padding: 60px 24px; }
+      .content-card { padding: 36px; }
+      .related-section { padding: 0 24px 60px; }
+      .bottom-cta { padding: 60px 24px; }
+    }
+    @media (max-width: 768px) {
+      .navbar-nav, .navbar-cta { display: none; }
+      .navbar-mobile-toggle { display: block; }
+      .hero-stats { grid-template-columns: 1fr; gap: 24px; }
+      .results-grid { grid-template-columns: repeat(2, 1fr); }
+      .related-grid { grid-template-columns: 1fr; }
+      .footer-inner { flex-direction: column; text-align: center; }
+      .footer-links { flex-wrap: wrap; justify-content: center; }
+      .testimonial { padding: 32px; }
+      .testimonial-text { font-size: 17px; }
+      .hero-stat-value { font-size: 40px; }
+    }
+    @media (max-width: 480px) {
+      .results-grid { grid-template-columns: 1fr; }
+      .cta-buttons { flex-direction: column; align-items: center; }
+      .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NavBar -->
+  <nav class="navbar">
+    <a href="#" class="navbar-logo">
+      <div class="navbar-logo-icon">智</div>
+      <span>AI产品</span>
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="#">产品</a></li>
+      <li><a href="#">解决方案</a></li>
+      <li><a href="#">案例</a></li>
+      <li><a href="#">关于</a></li>
+    </ul>
+    <button class="navbar-cta">预约Demo</button>
+    <button class="navbar-mobile-toggle">☰</button>
+  </nav>
+
+  <!-- Hero -->
+  <section class="case-hero">
+    <div class="breadcrumb fade-up">
+      <a href="#">首页</a>
+      <span>/</span>
+      <a href="#">案例中心</a>
+      <span>/</span>
+      <a href="#">智能硬件</a>
+      <span>/</span>
+      <span style="color:rgba(255,255,255,0.7)">某头部智能家电品牌</span>
+    </div>
+    <div class="hero-tag fade-up stagger-1">🏭 智能硬件 / 消费电子</div>
+    <h1 class="hero-title fade-up stagger-2">某头部智能家电品牌 × AI工业设计</h1>
+    <p class="hero-subtitle fade-up stagger-3">单 SKU 平均设计周期压缩 42%，年度设计外包支出减少 260 万元</p>
+    <div class="hero-stats fade-up stagger-4">
+      <div class="hero-stat">
+        <div class="hero-stat-value" data-count="42" data-suffix="%">0%</div>
+        <div class="hero-stat-label">设计周期压缩</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value" data-count="260" data-suffix="万">0万</div>
+        <div class="hero-stat-label">年度外包支出减少</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value" data-count="30" data-suffix="%">0%</div>
+        <div class="hero-stat-label">内部工时释放</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Case Content -->
+  <section class="case-content">
+
+    <!-- 客户背景 -->
+    <div class="content-card client-background fade-up">
+      <div class="section-label">📌 客户背景</div>
+      <h2 class="section-title">关于客户</h2>
+      <p>某头部智能家电品牌是国内智能家电领域的领军企业，产品线覆盖空调、冰箱、洗衣机、厨电等 <strong>20+ 品类</strong>，每年新增 SKU 超过 <strong>60 个</strong>，设计团队 15 人，年设计外包支出超过 <strong>800 万元</strong>。随着产品线持续扩张，设计效率与品质一致性成为制约业务增长的核心瓶颈。</p>
+    </div>
+
+    <!-- 核心挑战 -->
+    <div class="content-card fade-up">
+      <div class="section-label">⚠️ 核心挑战</div>
+      <h2 class="section-title">合作前面临的三大痛点</h2>
+      <div class="challenges-grid">
+        <div class="challenge-card">
+          <div class="challenge-icon">⏱️</div>
+          <h3 class="challenge-title">项目周期极度紧张</h3>
+          <p class="challenge-desc">每年 60+ 新 SKU 从概念到交付往往超过预期 2~3 个月，设计团队长期处于高负荷状态，难以专注创新。</p>
+        </div>
+        <div class="challenge-card">
+          <div class="challenge-icon">🔄</div>
+          <h3 class="challenge-title">结构评审效率低下</h3>
+          <p class="challenge-desc">传统结构评审依赖人工逐一排查，问题发现率仅 65%，大量设计缺陷流入量产阶段，造成返工损失。</p>
+        </div>
+        <div class="challenge-card">
+          <div class="challenge-icon">📂</div>
+          <h3 class="challenge-title">设计资产难以复用</h3>
+          <p class="challenge-desc">历史项目积累了大量可复用组件和设计语言，但缺乏系统性管理，新项目难以快速调用，重复开发严重。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI解决方案 -->
+    <div class="content-card fade-up">
+      <div class="section-label">💡 AI解决方案</div>
+      <h2 class="section-title">三大核心能力，直击业务痛点</h2>
+      <div class="solutions-grid">
+        <div class="solution-card">
+          <div class="solution-icon">🎨</div>
+          <h3 class="solution-title">AI 批量概念生成</h3>
+          <p class="solution-desc">基于需求参数与品牌设计语言，AI 在预训练行业模型上批量生成 6~12 套概念方向，附各方案优劣势分析，设计师快速筛选，大幅缩短方向确认周期。</p>
+        </div>
+        <div class="solution-card">
+          <div class="solution-icon">🔍</div>
+          <h3 class="solution-title">智能结构自动评审</h3>
+          <p class="solution-desc">AI 对接工程结构与制造工艺数据库，自动识别干涉、装配困难、成本异常等风险点，在设计阶段替代人工逐一排查，实现"设计即评审"。</p>
+        </div>
+        <div class="solution-card">
+          <div class="solution-icon">📚</div>
+          <h3 class="solution-title">设计资产智能复用</h3>
+          <p class="solution-desc">AI 自动提取历史项目中的可复用组件、材质库与设计语言模块，新项目一键调用并智能适配，保证家族产品视觉一致性，避免重复造轮子。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 量化成果 -->
+    <div class="content-card fade-up">
+      <div class="section-label">📊 量化成果</div>
+      <h2 class="section-title">真实可衡量的业务提升</h2>
+      <div class="results-grid">
+        <div class="result-card">
+          <div class="result-value"><span class="count-up" data-count="3.5" data-unit="周" data-before="6">6</span></div>
+          <div class="result-unit">vs 6 周</div>
+          <div class="result-label">单 SKU 平均设计周期</div>
+          <div class="result-change">↓ 42%</div>
+        </div>
+        <div class="result-card">
+          <div class="result-value"><span class="count-up" data-count="91" data-unit="%">0</span></div>
+          <div class="result-unit">vs 65%</div>
+          <div class="result-label">结构问题发现率</div>
+          <div class="result-change">↑ 26pp</div>
+        </div>
+        <div class="result-card">
+          <div class="result-value"><span class="count-up" data-count="260" data-unit="万">0</span></div>
+          <div class="result-unit">RMB</div>
+          <div class="result-label">年度设计外包减少</div>
+          <div class="result-change">✓ 实测</div>
+        </div>
+        <div class="result-card">
+          <div class="result-value"><span class="count-up" data-count="30" data-unit="%">0</span></div>
+          <div class="result-unit">工时</div>
+          <div class="result-label">内部团队工时释放</div>
+          <div class="result-change">↑ 30%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 客户证言 -->
+    <div class="content-card fade-up" style="background:transparent;box-shadow:none;padding:0;max-width:1000px;">
+      <div class="testimonial">
+        <p class="testimonial-text">"以前每个项目都要从零开始，现在 AI 直接从历史库里找相似结构适配，我们的设计师终于能把精力放在真正的创意上。结构评审的问题发现率从 65% 提升到 91%，这是我们之前想都不敢想的。"</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">张</div>
+          <div class="testimonial-info">
+            <h4>张先生</h4>
+            <p>工业设计总监 · 某头部智能家电品牌</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Related Cases -->
+  <section class="related-section">
+    <div class="section-header">
+      <h2 class="section-title">相关推荐案例</h2>
+    </div>
+    <div class="related-grid">
+      <a href="#" class="related-card fade-up">
+        <div class="related-card-img">📱</div>
+        <div class="related-card-body">
+          <span class="related-card-tag">消费电子</span>
+          <h3 class="related-card-title">某头部手机品牌 × AI外观设计</h3>
+          <p class="related-card-desc">旗舰机外观设计周期压缩 50%，首批样机通过率提升 30 个百分点。</p>
+        </div>
+      </a>
+      <a href="#" class="related-card fade-up stagger-1">
+        <div class="related-card-img">🎧</div>
+        <div class="related-card-body">
+          <span class="related-card-tag">消费电子出海</span>
+          <h3 class="related-card-title">某出海品牌 × 多品类设计一致性</h3>
+          <p class="related-card-desc">8 个品类设计规范一致性从 72% 提升至 96%，单次海外市场适配周期缩短至 5 天。</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Bottom CTA -->
+  <section class="bottom-cta">
+    <h2 class="fade-up">准备好开启您的AI工业设计之旅了吗？</h2>
+    <p class="fade-up stagger-1">预约一对一Demo，获取针对您行业的定制化落地方案</p>
+    <div class="cta-buttons fade-up stagger-2">
+      <a href="#" class="btn-primary">预约AI工业设计Demo →</a>
+      <a href="#" class="btn-secondary">下载落地白皮书</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <a href="#" class="footer-logo">
+        <div class="footer-logo-icon">智</div>
+        <span>AI产品</span>
+      </a>
+      <ul class="footer-links">
+        <li><a href="#">产品</a></li>
+        <li><a href="#">解决方案</a></li>
+        <li><a href="#">案例</a></li>
+        <li><a href="#">关于</a></li>
+        <li><a href="#">联系我们</a></li>
+      </ul>
+      <p class="footer-copy">© 2026 AI产品公司 · 沪ICP备XXXXXXXX号</p>
+    </div>
+  </footer>
+
+  <script>
+    // IntersectionObserver for fade-up animations
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // CountUp Animation
+    function animateCountUp(el) {
+      const target = parseFloat(el.dataset.count);
+      const unit = el.dataset.unit || '';
+      const before = el.dataset.before ? parseFloat(el.dataset.before) : 0;
+      const duration = 1800;
+      const startTime = performance.now();
+
+      function easeOutQuart(t) {
+        return 1 - Math.pow(1 - t, 4);
+      }
+
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = easeOutQuart(progress);
+        const current = before + (target - before) * eased;
+
+        if (Number.isInteger(target)) {
+          el.textContent = Math.round(current) + unit;
+        } else {
+          el.textContent = current.toFixed(1) + unit;
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          el.textContent = target + unit;
+        }
+      }
+      requestAnimationFrame(update);
+    }
+
+    // Trigger countup when results section is visible
+    const countUpObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.count-up').forEach(el => animateCountUp(el));
+          countUpObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+    document.querySelectorAll('.results-grid').forEach(el => countUpObserver.observe(el));
+
+    // Hero stat countup
+    document.querySelectorAll('.hero-stat-value').forEach(el => {
+      const target = parseFloat(el.dataset.count);
+      const suffix = el.dataset.suffix || '';
+      const duration = 2000;
+      const startTime = performance.now();
+      function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = easeOutQuart(progress);
+        el.textContent = Math.round(target * eased) + suffix;
+        if (progress < 1) requestAnimationFrame(update);
+        else el.textContent = target + suffix;
+      }
+      setTimeout(() => requestAnimationFrame(update), 600);
+    });
+  </script>
+</body>
+</html>
